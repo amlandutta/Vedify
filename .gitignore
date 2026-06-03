@@ -1,0 +1,12 @@
+__pycache__/
+.runtime_data/
+build/
+dist/
+installer_dist/
+*.spec
+*.log
+.env
+.venv/
+venv/
+*.pyc
+hip_main.dat

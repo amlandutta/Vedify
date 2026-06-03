@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vedify</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="panel input-panel">
+        <div>
+          <h1>Vedify</h1>
+          <p>Vedic chart software <span id="clock" class="clock">--:--:--</span></p>
+          <p>Developed by Acharya Amlan</p>
+          <p>Build v1 | Ayanamsha: True Chitra Paksha</p>
+          <p>Features: D1 planets, houses, drishti, shadbala, bhavabala, Vimshottari dasha, divisional charts</p>
+        </div>
+
+        <form id="chartForm" class="form-grid">
+          <label>
+            Name
+            <input name="name" placeholder="Optional" />
+          </label>
+          <label>
+            Date
+            <input name="date" type="date" required value="1996-07-04" />
+          </label>
+          <label>
+            Time
+            <input name="time" type="time" step="1" required value="09:10:00" />
+          </label>
+          <label>
+            Latitude
+            <input name="latitude" type="number" step="0.0001" required value="18.404" />
+          </label>
+          <label>
+            Longitude
+            <input name="longitude" type="number" step="0.0001" required value="75.195" />
+          </label>
+          <label>
+            UTC Offset
+            <input name="utc_offset" type="number" step="0.25" required value="5.5" />
+          </label>
+          <button type="submit">Calculate</button>
+        </form>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="summary">
+          <div>
+            <span class="muted">Ayanamsa</span>
+            <strong id="ayanamsa">-</strong>
+          </div>
+          <div>
+            <span class="muted">Tithi</span>
+            <strong id="tithi">-</strong>
+          </div>
+          <div>
+            <span class="muted">Nakshatra</span>
+            <strong id="nakshatra">-</strong>
+          </div>
+          <div>
+            <span class="muted">Vaara</span>
+            <strong id="vaara">-</strong>
+          </div>
+        </div>
+
+        <nav class="tabs" aria-label="Chart sections">
+          <button class="tab active" data-tab="planets" type="button">Planets</button>
+          <button class="tab" data-tab="house" type="button">House</button>
+          <button class="tab" data-tab="strength" type="button">Shadbala / Bhavbala</button>
+          <button class="tab" data-tab="dasha" type="button">Vimshottari Dasha</button>
+          <button class="tab" data-tab="divisionals" type="button">Divisional Charts</button>
+        </nav>
+
+        <div id="error" class="error" hidden></div>
+        <div id="loading" class="loading" hidden>Calculating chart...</div>
+
+        <section id="planets" class="tab-panel active">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Planet</th>
+                  <th>Sign</th>
+                  <th>Degree</th>
+                  <th>Nakshatra</th>
+                  <th>Pada</th>
+                  <th>House Lordship</th>
+                  <th>Placement House</th>
+                  <th>Motion</th>
+                </tr>
+              </thead>
+              <tbody id="planetRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="house" class="tab-panel">
+          <div class="aspect-legend">
+            <span><i class="aspect-chip first"></i>First</span>
+            <span><i class="aspect-chip second"></i>Second</span>
+            <span><i class="aspect-chip third"></i>Third</span>
+            <span><i class="aspect-chip full"></i>Full</span>
+          </div>
+          <div id="houseGrid" class="house-grid"></div>
+        </section>
+
+        <section id="strength" class="tab-panel">
+          <div class="split">
+            <div class="table-wrap">
+              <h2>Shadbala</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Planet</th>
+                    <th>Sthana Bala</th>
+                    <th>Dig Bala</th>
+                    <th>Kala Bala</th>
+                    <th>Cheshta Bala</th>
+                    <th>Naisargika Bala</th>
+                    <th>Drik Bala</th>
+                    <th>Total</th>
+                    <th>Rupas</th>
+                  </tr>
+                </thead>
+                <tbody id="shadbalaRows"></tbody>
+              </table>
+            </div>
+            <div class="table-wrap">
+              <h2>Bhavbala</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>House</th>
+                    <th>Sign</th>
+                    <th>Lord</th>
+                    <th>Bhavbala</th>
+                    <th>Occupants</th>
+                  </tr>
+                </thead>
+                <tbody id="houseRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="dasha" class="tab-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>MD</th>
+                  <th>AD</th>
+                  <th>PD</th>
+                  <th>Start</th>
+                  <th>End</th>
+                </tr>
+              </thead>
+              <tbody id="dashaRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="divisionals" class="tab-panel">
+          <div class="chart-picker">
+            <label>
+              Chart
+              <select id="divisionSelect"></select>
+            </label>
+            <strong id="divisionTitle">-</strong>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>House</th>
+                  <th>Sign</th>
+                  <th>House Lord</th>
+                  <th>Planets Present</th>
+                </tr>
+              </thead>
+              <tbody id="divisionRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
